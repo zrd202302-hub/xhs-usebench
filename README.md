@@ -4,6 +4,8 @@
 
 方向五 · Personal Agent｜出题方：Simplex AI（Linger）｜Mentor：张博、宾俊文
 
+**开源交付**：[GitHub 仓库](https://github.com/zrd202302-hub/xhs-usebench) ｜ [魔搭创空间](https://modelscope.cn/studios/DSHopenAI/xhs-usebench)
+
 ## 一句话定位
 
 把现有的 Harness Computer Use 小红书流程，升级为**结构化感知为主、稀疏视觉兜底、可复现评测**的桌面/浏览器混合执行引擎。
@@ -105,7 +107,7 @@
    15/18，但在 held-out 仅 **3/7**；失败集中在技能名/kind 误选、已有草稿
    新建成重复草稿、空标题校验路径不可达。详见 `docs/20-heldout-generalization.md`。
    这 7 题先冻结，后续调 prompt 需另建 dev 集并重跑两边。
-1. **GitHub 远程仓库 + 魔搭项目页**：本地已有 git 与 tag，但还没有仓库 URL。
+1. **开源交付（已完成）**：GitHub 仓库 + 魔搭创空间已于 2026-12-25 发布，见文首“开源交付”。
 2. **全量真实 Harness Computer Use 18 题基线**：目前只有 2 题截图试点与 token 缺口。
 3. **原生桌面任务（已补 2 题，仍不完整）**：已加 WinForms/UIA 的 D01/D02
    （2/2 脚本化 smoke）；仍缺原生文件对话框/跨应用任务、桌面 LLM baseline。
@@ -149,4 +151,4 @@ python benchmark/run_desktop_bench.py
 - [x] 完成报名（用户 2026-12-25 18:26 左右报告成功；待补成功截图）
 - [x] Baseline 评测（golden、无视觉、Qwen1.5B 步进式、事件驱动 V5）
 - [x] 混合引擎 MVP（快照/视觉/MCP/XhsSkills/事件驱动 planner）
-- [ ] 最终开源交付（等 GitHub 仓库 URL 与魔搭项目页）
+- [x] 最终开源交付：GitHub 仓库 + 魔搭创空间已上线（2026-12-25）
