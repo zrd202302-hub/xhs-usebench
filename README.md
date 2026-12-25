@@ -50,6 +50,7 @@
 
 - [benchmark/README.md](benchmark/README.md)：XHS-UseBench 18 题评测基准运行说明
 - [benchmark/tasks.json](benchmark/tasks.json)：18 道可自动判定任务定义
+- [benchmark/heldout_tasks.json](benchmark/heldout_tasks.json)：7 道 held-out 泛化任务（H01–H07，与主集分开计分）
 - [benchmark/sandbox/](benchmark/sandbox)：本地沙盒站点
 - [benchmark/evaluators.py](benchmark/evaluators.py)：状态自动判定器
 - [benchmark/desktop_tasks.json](benchmark/desktop_tasks.json)：2 道原生 Windows 桌面任务（D01/D02）
@@ -66,6 +67,7 @@
 - [docs/05-demo-video-script.md](docs/05-demo-video-script.md)：3 分钟 Demo 分镜
 - [docs/18-narrated-demo-v04.md](docs/18-narrated-demo-v04.md)：62 秒带中文旁白 Demo（含 v0.4 真实结果段）
 - [docs/19-submission-readiness.md](docs/19-submission-readiness.md)：最终提交就绪清单（逐项对照官方要求）
+- [docs/20-heldout-generalization.md](docs/20-heldout-generalization.md)：7 道未参与 prompt 调优的 held-out 泛化检查（V5 为 3/7）
 - [docs/07-progress-summary.md](docs/07-progress-summary.md)：已完成/缺口/阻塞汇总
 - [docs/09-planner-experiments.md](docs/09-planner-experiments.md)：planner v2 的实验（含负结果）
 - [docs/10-skill-layer.md](docs/10-skill-layer.md)：高层技能层与 18 题技能级验证
@@ -99,6 +101,10 @@
 
 **还没完成 / 待推进**
 
+0. **Held-out 泛化**：已新增 7 道不参与 prompt 调优的题。V5 在主集
+   15/18，但在 held-out 仅 **3/7**；失败集中在技能名/kind 误选、已有草稿
+   新建成重复草稿、空标题校验路径不可达。详见 `docs/20-heldout-generalization.md`。
+   这 7 题先冻结，后续调 prompt 需另建 dev 集并重跑两边。
 1. **GitHub 远程仓库 + 魔搭项目页**：本地已有 git 与 tag，但还没有仓库 URL。
 2. **全量真实 Harness Computer Use 18 题基线**：目前只有 2 题截图试点与 token 缺口。
 3. **原生桌面任务（已补 2 题，仍不完整）**：已加 WinForms/UIA 的 D01/D02
