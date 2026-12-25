@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>步进式 Computer Use vs 事件驱动混合执行</title>
+<style>
+  :root {
+    --bg: #eef3fa;
+    --ink: #142238;
+    --muted: #5d6d85;
+    --line: #d7e1ee;
+    --blue: #2463c7;
+    --blue-bg: #eef5ff;
+    --red: #c54c43;
+    --red-bg: #fff2ef;
+    --green: #107a67;
+    --green-bg: #edfaf5;
+    --amber: #a45a0e;
+    --amber-bg: #fff7e8;
+    --purple: #6448b3;
+    --purple-bg: #f5f1ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; }
+  .page { width: 1780px; margin: 0 auto; padding: 44px 56px 36px; }
+  .eyebrow { color: #546f9a; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  h1 { margin: 8px 0 9px; font-size: 48px; line-height: 1.22; letter-spacing: -0.5px; }
+  .subtitle { color: var(--muted); font-size: 22px; line-height: 1.5; }
+  .layout { display: grid; grid-template-columns: 0.92fr 1.16fr; gap: 28px; margin-top: 26px; align-items: stretch; }
+  .panel { border-radius: 25px; padding: 24px 26px 22px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(37, 65, 103, .08); }
+  .panel.old { border-top: 9px solid var(--red); }
+  .panel.new { border-top: 9px solid var(--green); }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .panel-title { margin: 0; font-size: 29px; font-weight: 800; }
+  .panel-sub { margin-top: 3px; font-size: 17px; color: var(--muted); }
+  .badge { padding: 6px 12px; border-radius: 999px; white-space: nowrap; font-size: 16px; font-weight: 700; }
+  .old .badge { background: var(--red-bg); color: var(--red); }
+  .new .badge { background: var(--green-bg); color: var(--green); }
+  .flow { margin-top: 17px; }
+  .node { border-radius: 15px; padding: 12px 17px; border: 1px solid var(--line); background: #f8fbff; font-size: 20px; line-height: 1.38; }
+  .node b { font-weight: 800; }
+  .node .small { display: block; margin-top: 3px; font-size: 16px; line-height: 1.4; color: var(--muted); }
+  .node.blue { background: var(--blue-bg); border-color: #bcd4f5; }
+  .node.red { background: var(--red-bg); border-color: #efc0b9; }
+  .node.green { background: var(--green-bg); border-color: #a6dccc; }
+  .node.amber { background: var(--amber-bg); border-color: #efd09a; }
+  .node.purple { background: var(--purple-bg); border-color: #cec0f2; }
+  .arrow { height: 23px; line-height: 23px; text-align: center; font-size: 22px; color: #7f92ad; font-weight: 800; }
+  .banner { border-radius: 12px; padding: 10px 14px; font-size: 18px; line-height: 1.42; }
+  .loop { margin-top: 5px; background: var(--red-bg); border: 1px dashed #d88f84; color: #84392e; font-weight: 700; }
+  .br-row { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 12px; margin-top: 4px; }
+  .branch { border-radius: 14px; padding: 12px 14px; font-size: 18px; line-height: 1.4; }
+  .branch .label { display: inline-block; margin-bottom: 4px; font-weight: 800; font-size: 17px; letter-spacing: .5px; }
+  .branch.ok { background: var(--green-bg); border: 1px solid #9fd5c4; }
+  .branch.ok .label { color: var(--green); }
+  .branch.bad { background: var(--amber-bg); border: 1px solid #e8c382; }
+  .branch.bad .label { color: var(--amber); }
+  .branch .return { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; color: var(--blue); }
+  .stats { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 13px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  .stat { background: #f7f9fc; border-radius: 12px; padding: 9px 11px; }
+  .stat .num { font-size: 24px; font-weight: 800; letter-spacing: -.4px; }
+  .stat .cap { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .footnote { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .payoff { color: var(--green); font-size: 18px; font-weight: 800; margin-top: 12px; line-height: 1.45; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 18px; margin-top: 23px; }
+  .cmp { background: #fff; border-radius: 18px; border: 1px solid var(--line); padding: 15px 20px; min-height: 105px; }
+  .cmp .k { color: #64758c; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .cmp .v { font-size: 24px; font-weight: 800; line-height: 1.35; }
+  .cmp .v .small { display: block; font-size: 16px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+  .red-v { color: var(--red); }
+  .green-v { color: var(--green); }
+  .conclusion { margin-top: 22px; border-radius: 18px; padding: 16px 24px; background: #172943; color: #fff; font-size: 24px; line-height: 1.45; }
+  .conclusion b { color: #96f0d7; }
+  .tiny { margin-top: 11px; color: #697b93; font-size: 15px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="eyebrow">AIHT 2027 · 课题 5.2 · Computer / Browser Use</div>
+  <h1>同样的任务，不同的“什么时候叫模型”</h1>
+  <div class="subtitle">左：旧步进式 Computer Use 基线（真实 1.5B 实测 6/18）。右：事件驱动混合执行——V5 最新 15/18；完整 Watcher 仍待实现。</div>
+
+  <div class="layout">
+    <!-- LEFT -->
+    <section class="panel old">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">现状｜步进式 Computer Use</div>
+          <div class="panel-sub">以 Qwen2.5-1.5B-Instruct 零样本 ref-level planner 为例</div>
+        </div>
+        <div class="badge">每步都思考</div>
+      </div>
+
+      <div class="flow">
+        <div class="node">任务 instruction</div>
+        <div class="arrow">↓</div>
+        <div class="node">抓快照：DOM / A11y 节点 + page text</div>
+        <div class="arrow">↓</div>
+        <div class="node red"><b>🧠 调用 LLM（1.5B）</b><span class="small">从当前 ref 列表里选 1 个底层动作</span></div>
+        <div class="arrow">↓</div>
+        <div class="node blue"><b>Driver 执行 1 个原子动作</b><span class="small">click / fill / select / upload / read_visual …</span></div>
+        <div class="arrow">↓</div>
+        <div class="node amber"><b>automatic evaluator：通过？</b><span class="small">通过 → 结束　｜　未通过且未到 12 步 → 抓新快照，继续循环</span></div>
+        <div class="banner loop">↺ 再抓快照 → 再调用 LLM：每个动作都经过一次模型</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">18</div><div class="cap">任务</div></div>
+        <div class="stat"><div class="num">162</div><div class="cap">LLM 轮次</div></div>
+        <div class="stat"><div class="num">184,202</div><div class="cap">token</div></div>
+        <div class="stat"><div class="num">6/18</div><div class="cap">通过</div></div>
+      </div>
+      <div class="footnote">18 题总生成 1,174.2 s（端到端 1,256.1 s），最大单次 prompt 1,493 token。<br>当前未通过 12 题；失败不是“不会点”，而是多步状态、动作选择与规划不稳。</div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="panel new">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">提议｜事件驱动混合执行</div>
+          <div class="panel-sub">低频规划 + 技能执行 + Watcher 唤醒重规划</div>
+        </div>
+        <div class="badge">意外才思考</div>
+      </div>
+
+      <div class="flow">
+        <div class="node">任务 instruction</div>
+        <div class="arrow">↓</div>
+        <div class="node purple"><b>🧠 Planner（1.5B / 24K）：低频规划一次</b><span class="small">输出：技能计划 + 每一步的预期结果<br>例：compose(…) → save_draft → 验证</span></div>
+        <div class="arrow">↓</div>
+        <div class="node green"><b>⚙ Executor — XhsSkills 自治执行</b><span class="small">定位控件 → 动作 → 新快照 → 自检 → 下一个技能<br><b>连续执行，不调用 LLM</b>；必要时读 Canvas 局部 OCR</span></div>
+        <div class="arrow">↓</div>
+        <div class="node amber"><b>👁 Watcher：实际状态 == 预期状态？</b><span class="small">看变化是否显著、是否偏离预测，而不是给每步都发 prompt</span></div>
+        <div class="arrow">↓</div>
+        <div class="br-row">
+          <div class="branch ok">
+            <span class="label">正常 → 继续</span><br>计划还没完成 → 直接执行下一个技能<br><span class="return">↺ 回到 Executor（无 LLM 调用）</span>
+            <span class="return" style="color:#107a67;">计划已完成 → 写作校验 → 结束</span>
+          </div>
+          <div class="branch bad">
+            <span class="label">事件 → 唤醒</span><br>弹窗 / 校验错误 / 验证码 / 新标签页 / 预期未出现<br>
+            <span class="return">↓ 构造最小中断上下文（当前步骤 · 预期 · 实际）</span>
+            <span class="return">→ 🧠 Planner 局部重规划 → 返回 Executor</span>
+            <span class="return" style="color:#a45a0e;">需要人工 → 交还人工 → 验证后继续</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="payoff">模型调用量 ≈ 初始规划（每任务 1 次）+ 异常重规划 e 次，<br>而不是随 162 个底层动作线性增长。</div>
+      <div class="stats">
+        <div class="stat"><div class="num">15/18</div><div class="cap">V5 最新通过</div></div>
+        <div class="stat"><div class="num">25</div><div class="cap">LLM 调用（旧 162）</div></div>
+        <div class="stat"><div class="num">26,716</div><div class="cap">token（旧 184,202）</div></div>
+        <div class="stat"><div class="num">7</div><div class="cap">异常唤醒次数</div></div>
+      </div>
+      <div class="footnote">V5 = V4.2 + 一个正式的 upload_cover(path) 技能，全量 15/18、25 次调用、26,716 token；T13 新通过且无回退。仍失败 T06/T10/T11。完整 Watcher（DOM/弹窗）仍待实现；XhsSkills 18/18 是脚本化可解性，不是 AI 成绩。</div>
+    </section>
+  </div>
+
+  <div class="compare">
+    <div class="cmp"><div class="k">调用边界</div><div class="v"><span class="red-v">每个 click</span> <span style="color:#8c9ab0;">→</span> <span class="green-v">计划 + 意外</span></div></div>
+    <div class="cmp"><div class="k">LLM 调用量级</div><div class="v">O(动作数) <span style="color:#8c9ab0;">→</span> O(1 + 异常数)<span class="small">V5：162 → 25 次；6/18 → 15/18（组合改动；V2 两次 13/18）</span></div></div>
+    <div class="cmp"><div class="k">核心风险换了位置</div><div class="v" style="font-size:19px;">从“模型每一步选对控件”<br>→ “计划正确 + Watcher 不漏报 + 写操作验收”</div></div>
+  </div>
+
+  <div class="conclusion">
+    <b>区别大不大？</b> 最新 V5：15/18 vs 6/18，25 次 LLM 调用 vs 162，26,716 token vs 184,202。V2 的 13/18 已验证两次一致；仍是组合改动，还要消融确认调度层的独立贡献。
+  </div>
+  <div class="tiny">口径：左图是 Qwen2.5-1.5B-Instruct ref-level 零样本基线 6/18；右图是事件驱动 V5 全量 15/18（V2 两次一致 13/18）。组合改动：技能层 + plan-once + 异常/新观察事件重规划 + upload_cover 技能 + 输出上限 96→320，greedy。不是纯事件驱动消融；脚本化 skill plan 18/18 是另一口径。</div>
+</div>
+</body>
+</html>

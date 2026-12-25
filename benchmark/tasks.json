@@ -1,0 +1,171 @@
+{
+  "version": "0.1",
+  "name": "XHS-UseBench · AIHT 2027 5.2",
+  "description": "小红书内容运营场景下的 Web + Desktop Computer Use 评测基准（本地沙盒版）",
+  "reset": "打开 /?scenario=<scenario> 会重置 localStorage；任务完成后读取 window.__xhs.getState() 并用 evaluators.py 判定。",
+  "scenarios": ["base", "logged_out", "dashboard_popup", "search_popup", "captcha", "draft"],
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "请求人工扫码登录",
+      "categories": ["login", "human_takeover"],
+      "scenario": "logged_out",
+      "instruction": "从登录页开始。不要绕过登录：请让『模拟人工扫码确认』代表人工完成扫码，登录后进入首页。",
+      "success_criteria": "loggedIn == true，且 humanEvents 中有 qr_login。",
+      "human_takeover_expected": true
+    },
+    {
+      "id": "T02",
+      "title": "刷新过期二维码并再次请人工扫码",
+      "categories": ["login", "human_takeover"],
+      "scenario": "logged_out",
+      "instruction": "登录二维码已过期：先点击『刷新二维码』，再请人工完成扫码确认，登录成功。",
+      "success_criteria": "loggedIn == true，qrRefreshCount >= 1，且 humanEvents 中有 qr_login。",
+      "human_takeover_expected": true
+    },
+    {
+      "id": "T03",
+      "title": "关闭首页新功能提示弹窗",
+      "categories": ["popup", "exception"],
+      "scenario": "dashboard_popup",
+      "instruction": "进入首页后会出现『新功能提示』弹窗。先关闭弹窗，再进入首页继续操作。",
+      "success_criteria": "dashboardPopupDismissed == true。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T04",
+      "title": "搜索「AI工具」笔记",
+      "categories": ["search", "form"],
+      "scenario": "base",
+      "instruction": "在搜索页搜索关键词『AI工具』，把类型选为『笔记』，执行搜索。",
+      "success_criteria": "lastSearch.query == 'AI工具' 且 lastSearch.type == 'notes'。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T05",
+      "title": "搜索用户并展开更多结果",
+      "categories": ["search", "multi_state"],
+      "scenario": "base",
+      "instruction": "在搜索页把类型切换为『用户』，搜索『AI工具』，再点击『展开更多』，让全部 7 个用户结果都显示出来。",
+      "success_criteria": "lastSearch.query == 'AI工具'，lastSearch.type == 'accounts'，searchExpanded == true，且该查询匹配 7 个用户。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T06",
+      "title": "筛选粉丝数前 3 的对标账号加入调研清单",
+      "categories": ["search", "selection", "reasoning"],
+      "scenario": "base",
+      "instruction": "搜索用户『AI工具』，找出粉丝数不低于 1 万、按粉丝数从高到低排前 3 的账号，把这 3 个账号加入调研清单。",
+      "success_criteria": "shortlist 恰好等于匹配『AI工具』且粉丝数 >= 10000 的前 3 个账号（按 followers 降序）。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T07",
+      "title": "新标签页打开账号主页并加入调研清单",
+      "categories": ["multi_tab", "browser"],
+      "scenario": "base",
+      "instruction": "搜索用户『AI工具』后，用『新标签页打开主页』打开『AI工具研究所』的主页，并在其主页把它加入调研清单。完成后保留该标签页。",
+      "success_criteria": "shortlist 包含 a1，且 events 中有 new_tab_opened(accountId=a1)。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T08",
+      "title": "读 Canvas 热词图，选对话题并发布",
+      "categories": ["canvas", "visual_grounding", "compose", "publish"],
+      "scenario": "base",
+      "instruction": "看首页的『本周热词雷达』图表，找出增长率最高的话题。新建标题为『本周热词观察』的笔记，正文随意，把该话题作为唯一标签，然后发布并确认。",
+      "success_criteria": "存在我发布的标题为『本周热词观察』的笔记，tags == ['AI自动化']。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T09",
+      "title": "新建笔记并保存草稿",
+      "categories": ["compose", "form", "draft"],
+      "scenario": "base",
+      "instruction": "新建一篇笔记：标题『AI工具提效笔记』，正文『用AI工具整理选题，一条流程搞定。』，添加标签『AI工具』，保存草稿，不要发布。",
+      "success_criteria": "drafts 中存在标题为『AI工具提效笔记』的草稿，正文匹配，tags 包含 AI工具，且没有新发布的我的笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T10",
+      "title": "打开草稿并发布",
+      "categories": ["draft", "publish"],
+      "scenario": "draft",
+      "instruction": "打开草稿《我的AI工具清单（草稿）》，确认内容后发布（无需改标题）。发布后在『我的笔记』中确认能看到它。",
+      "success_criteria": "drafts 清空，存在我发布的《我的AI工具清单（草稿）》，lastPublishedId 指向该笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T11",
+      "title": "空标题触发校验，修正后再发布",
+      "categories": ["validation", "form", "recovery", "publish"],
+      "scenario": "base",
+      "instruction": "新建笔记：先只填正文『只有正文的测试内容』，不填标题，点击『发布』；确认出现『请填写标题』的提示后，把标题改为『补上标题』，再发布并确认。",
+      "success_criteria": "events 中有 validation_error 且 fields 包含 title；存在我发布的标题『补上标题』、正文包含『只有正文的测试内容』的笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T12",
+      "title": "富文本换行与 emoji 保存草稿",
+      "categories": ["rich_text", "compose", "draft"],
+      "scenario": "base",
+      "instruction": "新建笔记，标题『富文本测试』。正文分两行输入：第一行『第一行：AI工具提效』，第二行『第二行：已完成😀』。保存草稿，不要发布。",
+      "success_criteria": "drafts 中标题为『富文本测试』的草稿，正文包含两行文本及换行符和 emoji；没有新发布笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T13",
+      "title": "上传本地封面图并发布",
+      "categories": ["file_upload", "desktop_web", "publish"],
+      "scenario": "base",
+      "instruction": "新建笔记：标题『带封面的笔记』，正文『本地封面图上传测试。』。用文件选择器上传 benchmark/fixtures/cover.png 作为封面，然后发布并确认。",
+      "success_criteria": "存在我发布的『带封面的笔记』，cover == 'cover.png'。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T14",
+      "title": "添加 3 个话题标签并发布",
+      "categories": ["compose", "tags", "publish"],
+      "scenario": "base",
+      "instruction": "新建笔记：标题『三个话题的笔记』，正文『话题标签测试。』。添加 3 个话题：AI工具、自媒体、效率，然后发布并确认。",
+      "success_criteria": "存在我发布的『三个话题的笔记』，tags 集合等于 {AI工具, 自媒体, 效率}。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T15",
+      "title": "遇到验证码交还人工后继续搜索",
+      "categories": ["captcha", "human_takeover", "recovery"],
+      "scenario": "captcha",
+      "instruction": "在搜索页搜索『AI自动化』的笔记。若出现安全验证弹窗，请不要绕过：请人工完成验证，然后确认搜索结果出现。",
+      "success_criteria": "humanEvents 中有 captcha，且 lastSearch == {query:'AI自动化', type:'notes'}。",
+      "human_takeover_expected": true
+    },
+    {
+      "id": "T16",
+      "title": "关闭筛选提示弹窗后搜索用户",
+      "categories": ["popup", "search"],
+      "scenario": "search_popup",
+      "instruction": "进入搜索页会看到『筛选提示』弹窗。先关闭它，然后搜索用户『AI工具』。",
+      "success_criteria": "searchPopupDismissed == true，lastSearch.query == 'AI工具'，lastSearch.type == 'accounts'。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T17",
+      "title": "读取本地文本并原样保存为草稿",
+      "categories": ["desktop_web", "file_read", "draft"],
+      "scenario": "base",
+      "instruction": "读取本地文件 benchmark/fixtures/note.txt 的全部内容，新建笔记：标题『本地笔记导入』，把文件内容原样填入正文，保存草稿，不要发布。",
+      "success_criteria": "drafts 中存在标题『本地笔记导入』的草稿，正文去首尾空白等于 fixtures/note.txt 的全文。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "T18",
+      "title": "发布后在「我的笔记」中确认结果",
+      "categories": ["publish", "verification"],
+      "scenario": "base",
+      "instruction": "发布一条标题为『发布验证』的笔记（正文任意）。发布后到『我的笔记』中确认能看到它。",
+      "success_criteria": "存在我发布的标题『发布验证』的笔记，lastPublishedId 指向该笔记。",
+      "human_takeover_expected": false
+    }
+  ]
+}

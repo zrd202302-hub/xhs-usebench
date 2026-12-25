@@ -1,0 +1,11 @@
+OCR lines:
+   本周热词增长率
+   AI自动化 +42%
+   AI工具 +30%
+   AI编程 +18%
+   AI绘画 +12%
+top topic: AI自动化 42.0 elapsed 2.32 s
+  image: E:\harness\super-QMT\aiht2027-5.2\benchmark\artifacts\visual_e11.png ocr_elapsed: 2.321
+PASS T08 - 发布《本周热词观察》，唯一标签为 AI自动化
+visual fallback screenshots: 1 OCR total: 2.32 s
+HYBRID VISUAL FALLBACK TEST PASSED

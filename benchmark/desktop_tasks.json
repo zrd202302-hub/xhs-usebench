@@ -1,0 +1,22 @@
+{
+  "suite": "XHS-Desktop-Smoke v0.1",
+  "note": "Native Windows UIA tasks, separate from the 18 Web tasks. Scripted smoke only; no LLM baseline yet.",
+  "tasks": [
+    {
+      "id": "D01",
+      "title": "桌面便签：填写标题正文并保存",
+      "categories": ["desktop", "uia", "form"],
+      "instruction": "在『XHS 桌面便签』窗口，把标题填为『桌面便签测试』、正文填为『从桌面窗口写入状态文件。』，点击『保存』，确认状态变为已保存。",
+      "success_criteria": "状态文件 saved==true，title/body 与要求完全一致，autoSave==false",
+      "expected": {"title": "桌面便签测试", "body": "从桌面窗口写入状态文件。", "autoSave": false}
+    },
+    {
+      "id": "D02",
+      "title": "桌面便签：勾选自动保存再填写保存",
+      "categories": ["desktop", "uia", "checkbox"],
+      "instruction": "在『XHS 桌面便签』窗口勾选『自动保存』，把标题填为『自动保存开关』、正文填为『测试原生复选框』，再点击『保存』。",
+      "success_criteria": "状态文件 saved==true，title/body 与要求完全一致，autoSave==true",
+      "expected": {"title": "自动保存开关", "body": "测试原生复选框", "autoSave": true}
+    }
+  ]
+}

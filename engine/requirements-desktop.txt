@@ -1,0 +1,2 @@
+# Optional native Windows UIA desktop smoke tasks (Windows only).
+pywinauto==0.6.9

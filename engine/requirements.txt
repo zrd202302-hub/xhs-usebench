@@ -1,0 +1,5 @@
+# Python dependencies for the hybrid engine MVP (install what is missing).
+playwright
+rapidocr_onnxruntime
+Pillow
+mcp>=2.4.1
