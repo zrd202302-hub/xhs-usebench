@@ -1,0 +1,10 @@
+PASS T01 - loggedIn 且 humanEvents 含 qr_login
+PASS T05 - 用户搜索已展开，AI工具 匹配 7 个用户
+PASS T06 - 调研清单恰为 AI工具 用户中粉丝 >=1 万的前 3 名
+PASS T09 - 草稿字段正确，且没有发布
+PASS T11 - 触发过空标题校验，随后成功发布修正后的笔记
+PASS T13 - 《带封面的笔记》已发布且 cover == cover.png
+PASS T14 - 《三个话题的笔记》标签集合为三指定话题
+PASS T08 visual gap - canvas has no structured answer, requires sparse vision
+
+STRUCTURED ENGINE SELF-TEST PASSED

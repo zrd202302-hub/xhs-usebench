@@ -1,0 +1,7 @@
+MCP tools: 14
+browser_start -> http://127.0.0.1:56667 headless True
+PASS MCP T09 - 草稿字段正确，且没有发布
+MCP visual lines: ['本周热词增长率', 'AI自动化 +42%', 'AI工具 +30%', 'AI编程 +18%', 'AI绘画 +12%']
+PASS MCP T08 - 发布《本周热词观察》，唯一标签为 AI自动化
+
+MCP END-TO-END TEST PASSED

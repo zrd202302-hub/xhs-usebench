@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.models/
+.idea/
+.vscode/
+*.log
+benchmark/artifacts/mcp_screenshot*.png
+benchmark/artifacts/visual_e*.png
+benchmark/artifacts/demo_video_raw/
+benchmark/artifacts/demo_frame_*.png
+dist/
+benchmark/desktop/bin/
+benchmark/artifacts/tts_test*.wav
