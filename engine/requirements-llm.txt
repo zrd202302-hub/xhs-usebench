@@ -1,0 +1,4 @@
+# Optional local planner baseline (CPU works; 1.5B uses ~6GB RAM in float32).
+torch>=2.0
+transformers>=4.40
+huggingface_hub>=0.23

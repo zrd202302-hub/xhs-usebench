@@ -1,0 +1,20 @@
+PASS T01 - loggedIn 且 humanEvents 含 qr_login
+PASS T02 - 登录成功、扫码确认、至少刷新过一次二维码
+PASS T03 - dashboardPopupDismissed == true
+PASS T04 - lastSearch: AI工具 / notes
+PASS T05 - 用户搜索已展开，AI工具 匹配 7 个用户
+PASS T06 - 调研清单恰为 AI工具 用户中粉丝 >=1 万的前 3 名
+PASS T07 - a1 加入调研清单，且记录了新标签页打开
+PASS T08 - 发布《本周热词观察》，唯一标签为 AI自动化
+PASS T09 - 草稿字段正确，且没有发布
+PASS T10 - 草稿已发布并从草稿箱移除
+PASS T11 - 触发过空标题校验，随后成功发布修正后的笔记
+PASS T12 - 草稿正文保留两行、换行符和 emoji，且没有发布
+PASS T13 - 《带封面的笔记》已发布且 cover == cover.png
+PASS T14 - 《三个话题的笔记》标签集合为三指定话题
+PASS T15 - 人工完成验证码后，AI自动化 笔记搜索成功
+PASS T16 - 关闭筛选提示，并完成 AI工具 用户搜索
+PASS T17 - 草稿正文与 fixtures/note.txt 全文一致，且没有发布
+PASS T18 - 《发布验证》已发布且 lastPublishedId 指向它
+
+ALL 18 GOLDEN PATHS PASSED

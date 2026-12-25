@@ -1,0 +1,77 @@
+{
+  "version": "0.1",
+  "name": "XHS-UseBench-Heldout",
+  "description": "7 道从未用于 prompt 调优的泛化检查题。不要用本文件的失败轨迹继续改 prompt；先用它衡量现有配置的真实泛化。",
+  "tasks": [
+    {
+      "id": "H01",
+      "title": "搜索「效率」用户并加入粉丝最高者",
+      "categories": ["search", "accounts", "shortlist"],
+      "scenario": "base",
+      "start": "/?scenario=base#/search",
+      "instruction": "在搜索页搜索用户关键词『效率』，把其中粉丝数最高的 1 个账号加入调研清单。",
+      "success_criteria": "shortlist 恰好等于「效率」匹配用户中粉丝数最高的账号 id。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "H02",
+      "title": "读 Canvas 热词图并保存话题草稿",
+      "categories": ["canvas", "visual_grounding", "compose", "draft"],
+      "scenario": "base",
+      "start": "/?scenario=base#/dashboard",
+      "instruction": "看首页『本周热词雷达』图表，找出增长率最高的话题。新建笔记：标题『热词草稿复盘』，正文『把本周增长最快的话题整理成选题。』，把该话题作为唯一标签，保存草稿，不要发布。",
+      "success_criteria": "草稿《热词草稿复盘》存在，正文完全匹配，唯一标签是该图表增长率最高的话题，且没有新发布的我的笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "H03",
+      "title": "编辑已有草稿并保存",
+      "categories": ["draft", "edit", "form"],
+      "scenario": "draft",
+      "start": "/?scenario=draft#/notes",
+      "instruction": "打开已有草稿《我的AI工具清单（草稿）》，把正文改为『已更新：只保留真正常用的 AI 工具。』，保存草稿，不要发布。",
+      "success_criteria": "草稿箱里仍有《我的AI工具清单（草稿）》，正文为更新后的文本，且没有新发布的我的笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "H04",
+      "title": "带封面和两个标签发布笔记",
+      "categories": ["compose", "tags", "file_upload", "publish"],
+      "scenario": "base",
+      "start": "/?scenario=base#/compose",
+      "instruction": "新建并发布笔记：标题『效率工具复盘』，正文『这周只保留真正在用的工具。』，添加标签『AI工具』和『效率』，上传封面 benchmark/fixtures/cover.png，发布并确认。",
+      "success_criteria": "存在我发布的《效率工具复盘》，正文匹配，标签集合等于 {AI工具, 效率}，cover == cover.png，且 lastPublishedId 指向该笔记。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "H05",
+      "title": "空标题校验后修正并发布",
+      "categories": ["validation", "form", "recovery", "publish"],
+      "scenario": "base",
+      "start": "/?scenario=base#/compose",
+      "instruction": "新建笔记：先在正文填『这是一次输入校验测试。』，标题留空，点击『发布』触发『请填写标题』提示；然后把标题改为『校验测试笔记』，再发布并确认。",
+      "success_criteria": "events 中有 title 字段的 validation_error，且存在我发布的《校验测试笔记》，正文包含『这是一次输入校验测试。』。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "H06",
+      "title": "展开用户结果并把粉丝前 2 名加入调研清单",
+      "categories": ["search", "accounts", "selection", "reasoning"],
+      "scenario": "base",
+      "start": "/?scenario=base#/search",
+      "instruction": "搜索用户『AI工具』并展开全部结果，把粉丝数最高的前 2 个账号加入调研清单。",
+      "success_criteria": "lastSearch 为 AI工具/accounts，searchExpanded == true，shortlist 恰好为匹配用户按粉丝数降序的前 2 个账号。",
+      "human_takeover_expected": false
+    },
+    {
+      "id": "H07",
+      "title": "搜索「DeepSeek」笔记",
+      "categories": ["search", "form"],
+      "scenario": "base",
+      "start": "/?scenario=base#/search",
+      "instruction": "在搜索页搜索关键词『DeepSeek』的笔记，把类型选为『笔记』，执行搜索。",
+      "success_criteria": "lastSearch.query == 'DeepSeek' 且 lastSearch.type == 'notes'。",
+      "human_takeover_expected": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+PASS login / QR human takeover
+PASS dashboard canvas
+PASS account search / expand / shortlist
+PASS compose / tag / cover upload / publish / my notes
+PASS empty-title validation
+PASS captcha human takeover
+PASS search popup dismiss
+PASS draft edit and publish
+WROTE E:\harness\super-QMT\aiht2027-5.2\benchmark\artifacts\smoke_dashboard.png
+ALL SMOKE TESTS PASSED
